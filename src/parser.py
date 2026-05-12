@@ -53,7 +53,8 @@ def extract_json(text: str) -> dict:
 def validate_stage1(data: dict) -> dict:
     """Validate Stage 1 output has required structure."""
     if "signs" not in data or not isinstance(data["signs"], list):
-        data = {"signs": [], "_parse_error": "Missing 'signs' array"}
+        data.clear()
+        data.update({"signs": [], "_parse_error": "Missing 'signs' array"})
     for sign in data.get("signs", []):
         sign.setdefault("id", "unknown")
         sign.setdefault("signifier", "")
