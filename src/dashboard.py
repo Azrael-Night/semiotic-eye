@@ -14,8 +14,6 @@ _GOOGLE_FONTS = (
 _CARD_CSS = """
 <style>
 /* ── Global Reset ── */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap');
-
 .stApp {
     background: #1a1a1f;
 }
