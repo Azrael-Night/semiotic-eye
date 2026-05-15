@@ -10,11 +10,18 @@ import streamlit as st
 
 from src.orchestrator import run_pipeline
 from src.theories import get_all_theories
-from src.dashboard import render_card_grid
+from src.dashboard import render_card_grid, inject_theme
 
 load_dotenv()
 
-st.set_page_config(page_title="符号之眼 · Semiotic Eye", layout="wide")
+st.set_page_config(
+    page_title="符号之眼 · Semiotic Eye",
+    page_icon="◈",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+inject_theme()
 
 DATA_DIR = Path("data")
 
@@ -86,8 +93,8 @@ with st.sidebar:
 
 
 # --- Main area ---
-st.title("符号之眼 · Semiotic Eye")
-st.caption("上传一张动漫/媒介图片，AI 自动完成多维度符号学分析")
+st.title("◈ 符号之眼")
+st.caption("Semiotic Eye — 多维度符号学分析工作台")
 
 history_file = st.session_state.get("history_file")
 
@@ -144,7 +151,7 @@ if uploaded_file:
 
                 # Render card grid
                 st.markdown("---")
-                st.subheader(f"分析结果（{len(cards)} 个维度）")
+                st.subheader(f"分析结果 · {len(cards)} 个维度")
                 if cards:
                     render_card_grid(cards, cols=3)
 
@@ -190,7 +197,8 @@ elif history_file and Path(history_file).exists():
         st.error(f"加载历史记录失败：{e}")
 
 else:
-    st.info("在左侧上传一张动漫/媒介图片，勾选理论维度，然后点击「开始分析」。")
-    st.markdown("### 理论覆盖")
+    st.info("在左侧上传一张动漫或媒介图片，勾选理论维度，点击「开始分析」。")
+    st.markdown("## 理论覆盖")
+    st.caption("三大门类 · 八种视角")
     for t in all_theories:
-        st.markdown(f"- **{t.icon} {t.name}**：{t.description}")
+        st.markdown(f"- {t.icon} **{t.name}** — _{t.description}_")
