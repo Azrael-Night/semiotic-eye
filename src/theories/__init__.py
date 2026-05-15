@@ -18,9 +18,15 @@ def get_enabled_theories(enabled_ids: set[str] | None = None) -> list[BaseTheory
 from .saussure import SaussureTheory  # noqa: E402
 from .peirce_barthes import PeirceBarthesTheory  # noqa: E402
 from .hall import HallTheory  # noqa: E402
+from .greimas import GreimasTheory  # noqa: E402
+from .eco import EcoTheory  # noqa: E402
+from .lotman import LotmanTheory  # noqa: E402
 
 _theories.extend([
     SaussureTheory(),
     PeirceBarthesTheory(),
     HallTheory(),
+    GreimasTheory(),
+    EcoTheory(),
+    LotmanTheory(),
 ])
