@@ -21,6 +21,8 @@ from .hall import HallTheory  # noqa: E402
 from .greimas import GreimasTheory  # noqa: E402
 from .eco import EcoTheory  # noqa: E402
 from .lotman import LotmanTheory  # noqa: E402
+from .gestalt import GestaltTheory  # noqa: E402
+from .color_semiotics import ColorSemioticsTheory  # noqa: E402
 
 _theories.extend([
     SaussureTheory(),
@@ -29,4 +31,6 @@ _theories.extend([
     GreimasTheory(),
     EcoTheory(),
     LotmanTheory(),
+    GestaltTheory(),
+    ColorSemioticsTheory(),
 ])
