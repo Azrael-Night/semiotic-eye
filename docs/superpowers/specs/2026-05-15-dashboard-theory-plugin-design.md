@@ -122,3 +122,35 @@ class BaseTheory(ABC):
 - **不做 React 重写**：Streamlit 在当前阶段足够，columns + expander + 内联 CSS 可实现目标效果
 - **不做用户系统**：单用户本地运行，数据存 `data/` 目录
 - **API 层不变**：继续使用 DashScope Qwen-VL，`VISION_MODEL` 环境变量可配
+
+## 八、待办：公开部署（Phase X）
+
+### 目标
+将应用部署为固定网址的公开站点，任何人可随时访问，不依赖本地终端。
+
+### 方案：Streamlit Community Cloud（免费）
+
+```
+GitHub 仓库  ──→  Streamlit Cloud  ──→  https://xxx.streamlit.app
+                          │
+                     API Key 存为 Secrets
+```
+
+### 步骤
+
+1. 将项目推送到 GitHub 公开/私有仓库
+2. 前往 [share.streamlit.io](https://share.streamlit.io) 登录，授权 GitHub
+3. 点击 "New app"，选择仓库、分支(master)、主文件(app.py)
+4. 在 Advanced settings → Secrets 中配置：
+   ```
+   DASHSCOPE_API_KEY = "sk-xxx"
+   VISION_MODEL = "qwen-vl-plus"
+   ```
+5. 点击 Deploy，等待 2-3 分钟
+6. 获得 `https://<your-app>.streamlit.app` 固定网址
+
+### 注意事项
+- Streamlit Cloud 免费层：1 个私有应用，Community 资源（共享 CPU），足够轻度使用
+- API 费用：DashScope Qwen-VL Plus 按 token 计费，约 ¥0.002/千 token
+- 如需限制访问：可在 secrets 中加 `ACCESS_PASSWORD`，在 app.py 中加密码输入验证
+- 数据存储：Streamlit Cloud 的 `data/` 目录不持久（重启丢失），可改用云存储
