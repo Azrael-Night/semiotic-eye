@@ -79,22 +79,22 @@ class BaseTheory(ABC):
 
 ## 五、理论扩展路线
 
-### Phase 1 — 架构重构 + Dashboard UI（当前）
+### Phase 1 — 架构重构 + Dashboard UI（已完成 ✅）
 - [x] 历史记录回溯
-- [ ] `src/theories/` 目录 + 基类 + 注册表
-- [ ] 迁移 4 个现有理论到新架构 (saussure, peirce_barthes, hall, 独立化)
-- [ ] `src/dashboard.py` — 卡片渲染
-- [ ] `app.py` 重写 — Dashboard 布局
-- [ ] 卡片 2-3 条发现 + 关键词标签折 fold
+- [x] `src/theories/` 目录 + 基类 + 注册表
+- [x] 迁移 4 个现有理论到新架构 (saussure, peirce_barthes, hall, 独立化)
+- [x] `src/dashboard.py` — 卡片渲染
+- [x] `app.py` 重写 — Dashboard 布局
+- [x] 卡片 2-3 条发现 + 关键词标签折叠
 
-### Phase 2 — 符号学纵深
-- [ ] 格雷马斯符号矩阵 (greimas.py)
-- [ ] 艾柯开放文本 (eco.py)
-- [ ] 洛特曼文化符号圈 (lotman.py)
+### Phase 2 — 符号学纵深（已完成 ✅）
+- [x] 格雷马斯符号矩阵 (greimas.py)
+- [x] 艾柯开放文本 (eco.py)
+- [x] 洛特曼文化符号圈 (lotman.py)
 
-### Phase 3 — 视觉分析
-- [ ] 格式塔视觉原则 (gestalt.py)
-- [ ] 色彩符号学 (color_semiotics.py)
+### Phase 3 — 视觉分析（已完成 ✅）
+- [x] 格式塔视觉原则 (gestalt.py)
+- [x] 色彩符号学 (color_semiotics.py)
 
 ### Phase 4 — 专业版（远期）
 - [ ] 杂志式报告渲染
