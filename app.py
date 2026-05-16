@@ -175,7 +175,7 @@ with st.sidebar:
 
     st.subheader("理论维度")
     enabled_names = []
-    for t in all_theories:
+    for t in get_all_theories():
         if st.checkbox(f"{t.icon} {t.name}", value=True, help=t.description):
             enabled_names.append(t.name)
 
@@ -210,10 +210,13 @@ with st.sidebar:
                 if st.button("验证并保存", use_container_width=True, key="sb_save"):
                     ok, msg, data = validate_theory_json(json_input)
                     if ok:
-                        success, save_msg = save_theory(data)
+                        success, save_msg, path = save_theory(data)
                         if success:
+                            from src.theories import register_user_theory
+                            register_user_theory(path)
+                            st.session_state["all_theories"] = get_all_theories()
                             st.success(save_msg)
-                            st.info("请刷新页面以加载新理论。")
+                            st.rerun()
                         else:
                             st.error(save_msg)
                     else:
@@ -230,7 +233,10 @@ with st.sidebar:
                 for t in saved:
                     st.caption(f"{t.get('icon', '🔧')} {t['name']}")
                     if st.button("删除", key=f"del_{t.get('_filename', '')}"):
+                        from src.theories import unregister_user_theory
                         delete_theory(t["name"])
+                        unregister_user_theory(t["name"])
+                        st.session_state["all_theories"] = get_all_theories()
                         st.rerun()
 
 
@@ -411,5 +417,5 @@ else:
     st.info("在左侧上传一张动漫或媒介图片，勾选理论维度，点击「开始分析」。")
     st.markdown("## 理论覆盖")
     st.caption("三大门类 · 八种视角")
-    for t in all_theories:
+    for t in get_all_theories():
         st.markdown(f"- {t.icon} **{t.name}** — _{t.description}_")

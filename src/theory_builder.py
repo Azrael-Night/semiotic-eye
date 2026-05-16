@@ -51,8 +51,8 @@ def validate_theory_json(json_str: str) -> tuple[bool, str, dict | None]:
     return True, "验证通过", data
 
 
-def save_theory(data: dict) -> tuple[bool, str]:
-    """Save a validated theory to user_theories/ directory. Returns (success, message)."""
+def save_theory(data: dict) -> tuple[bool, str, Path | None]:
+    """Save a validated theory to user_theories/ directory. Returns (success, message, path)."""
     USER_THEORIES_DIR.mkdir(exist_ok=True)
     # Generate safe filename from name
     safe_name = "".join(c if c.isalnum() or c in "_-" else "_"
@@ -61,9 +61,9 @@ def save_theory(data: dict) -> tuple[bool, str]:
     try:
         path.write_text(json.dumps(data, ensure_ascii=False, indent=2),
                        encoding="utf-8")
-        return True, f"已保存到 {path}"
+        return True, f"已保存到 {path}", path
     except Exception as e:
-        return False, f"保存失败：{e}"
+        return False, f"保存失败：{e}", None
 
 
 def delete_theory(name: str) -> bool:

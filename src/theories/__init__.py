@@ -55,5 +55,29 @@ def _scan_user_theories() -> list[BaseTheory]:
     return theories
 
 
+def register_user_theory(config_path):
+    """Dynamically register a single user theory from a JSON config path.
+
+    Call this after saving a new theory to make it available immediately
+    without page refresh.
+    """
+    global _theories
+    from .user_theory import UserTheory
+    theory = UserTheory(config_path)
+    # Replace existing theory with same name, or append new one
+    for i, t in enumerate(_theories):
+        if t.name == theory.name:
+            _theories[i] = theory
+            return theory
+    _theories.append(theory)
+    return theory
+
+
+def unregister_user_theory(name):
+    """Remove a user theory from the registry by name."""
+    global _theories
+    _theories[:] = [t for t in _theories if t.name != name]
+
+
 _user_theories = _scan_user_theories()
 _theories.extend(_user_theories)
