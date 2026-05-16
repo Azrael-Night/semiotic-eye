@@ -34,3 +34,26 @@ _theories.extend([
     GestaltTheory(),
     ColorSemioticsTheory(),
 ])
+
+# -- User-defined theories --
+import json as _json
+from pathlib import Path as _Path
+from .user_theory import UserTheory as _UserTheory
+
+USER_THEORIES_DIR = _Path("user_theories")
+
+
+def _scan_user_theories() -> list[BaseTheory]:
+    theories = []
+    if not USER_THEORIES_DIR.exists():
+        return theories
+    for f in sorted(USER_THEORIES_DIR.glob("*.json")):
+        try:
+            theories.append(_UserTheory(f))
+        except Exception:
+            pass
+    return theories
+
+
+_user_theories = _scan_user_theories()
+_theories.extend(_user_theories)
