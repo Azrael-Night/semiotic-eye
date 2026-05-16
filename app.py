@@ -70,6 +70,51 @@ if "chat_context_label" not in st.session_state:
 all_theories = get_all_theories()
 
 
+def _render_results_area(results, image_bytes, mime, timestamp, enabled_names):
+    """Render card grid, export, magazine button, and chat panel."""
+    all_theories = get_all_theories()
+    api_key = os.getenv("DASHSCOPE_API_KEY")
+
+    # Build cards
+    cards = []
+    for name in enabled_names:
+        theory_obj = next((t for t in all_theories if t.name == name), None)
+        parsed = results.get(name, {})
+        if theory_obj and isinstance(parsed, dict) and not parsed.get("_error"):
+            try:
+                card = theory_obj.render_card(parsed)
+                cards.append(card)
+            except Exception:
+                pass
+
+    st.markdown("---")
+    st.subheader(f"分析结果 · {len(cards)} 个维度")
+    if cards:
+        render_card_grid(cards, cols=3)
+
+    # Export + Magazine button
+    col_exp, col_mag = st.columns(2)
+    with col_exp:
+        safe_name = "".join(c if c.isalnum() else "_" for c in "analysis")
+        st.download_button(
+            "下载完整报告 (JSON)",
+            data=json.dumps(results, ensure_ascii=False, indent=2),
+            file_name=f"{timestamp}_{safe_name}.json",
+            mime="application/json",
+            use_container_width=True,
+        )
+    with col_mag:
+        if st.button("📰 杂志视图", use_container_width=True, key=f"mag_btn_{timestamp}"):
+            st.session_state["view_mode"] = "magazine"
+            st.rerun()
+
+    # Chat Panel
+    if api_key:
+        st.markdown("---")
+        st.subheader("💬 追问分析")
+        _render_chat_panel(api_key, results, all_theories, image_bytes, mime)
+
+
 def _render_magazine_view():
     if st.button("← 返回 Dashboard"):
         st.session_state["view_mode"] = "dashboard"
@@ -310,31 +355,7 @@ if uploaded_file:
                 st.session_state["chat_session"] = None
                 st.session_state["chat_context_label"] = ""
 
-                # Render card grid
-                st.markdown("---")
-                st.subheader(f"分析结果 · {len(cards)} 个维度")
-                if cards:
-                    render_card_grid(cards, cols=3)
-
-                # Export + Magazine
-                col_exp, col_mag = st.columns(2)
-                with col_exp:
-                    st.download_button(
-                        "下载完整报告 (JSON)",
-                        data=json.dumps(results, ensure_ascii=False, indent=2),
-                        file_name=f"{timestamp}_{safe_name}.json",
-                        mime="application/json",
-                        use_container_width=True,
-                    )
-                with col_mag:
-                    if st.button("📰 杂志视图", use_container_width=True):
-                        st.session_state["view_mode"] = "magazine"
-                        st.rerun()
-
-                # Chat Panel
-                st.markdown("---")
-                st.subheader("💬 追问分析")
-                _render_chat_panel(api_key, results, all_theories, image_bytes, mime)
+                _render_results_area(results, image_bytes, mime, timestamp, enabled_names)
 
             except Exception as e:
                 status.update(label="分析失败", state="error")
@@ -345,44 +366,9 @@ if uploaded_file:
         image_bytes = st.session_state["_last_image_bytes"]
         timestamp = st.session_state["_last_timestamp"]
         enabled_names = st.session_state["_last_enabled_names"]
-        all_theories = get_all_theories()
-
-        cards = []
-        for name in enabled_names:
-            theory_obj = next((t for t in all_theories if t.name == name), None)
-            parsed = results.get(name, {})
-            if theory_obj and isinstance(parsed, dict) and not parsed.get("_error"):
-                try:
-                    card = theory_obj.render_card(parsed)
-                    cards.append(card)
-                except Exception:
-                    pass
-
-        st.markdown("---")
-        st.subheader(f"分析结果 · {len(cards)} 个维度")
-        if cards:
-            render_card_grid(cards, cols=3)
-
-        col_exp, col_mag = st.columns(2)
-        with col_exp:
-            st.download_button(
-                "下载完整报告 (JSON)",
-                data=json.dumps(results, ensure_ascii=False, indent=2),
-                file_name=f"{timestamp}_{'_'.join(c if c.isalnum() else '_' for c in 'analysis')}.json",
-                mime="application/json",
-                use_container_width=True,
-            )
-        with col_mag:
-            if st.button("📰 杂志视图", use_container_width=True):
-                st.session_state["view_mode"] = "magazine"
-                st.rerun()
-
-        st.markdown("---")
-        st.subheader("💬 追问分析")
-        api_key = os.getenv("DASHSCOPE_API_KEY")
-        if api_key:
-            mime = st.session_state.get("_last_mime", "image/png")
-            _render_chat_panel(api_key, results, all_theories, image_bytes, mime)
+        _render_results_area(results, image_bytes,
+                            st.session_state.get("_last_mime", "image/png"),
+                            timestamp, enabled_names)
 
 elif history_file and Path(history_file).exists():
     try:
