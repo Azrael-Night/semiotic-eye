@@ -277,7 +277,7 @@ with st.sidebar:
             else:
                 for t in saved:
                     st.caption(f"{t.get('icon', '🔧')} {t['name']}")
-                    if st.button("删除", key=f"del_{t.get('_filename', '')}"):
+                    if st.button("删除", key=f"del_{t.get('_filename') or hash(t['name'])}"):
                         from src.theories import unregister_user_theory
                         delete_theory(t["name"])
                         unregister_user_theory(t["name"])
