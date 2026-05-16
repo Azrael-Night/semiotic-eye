@@ -402,29 +402,20 @@ if uploaded_file:
 elif history_file and Path(history_file).exists():
     try:
         saved_data = json.loads(Path(history_file).read_text(encoding="utf-8"))
-        cards = []
-        for theory_name, theory_data in saved_data.items():
-            theory_obj = next((t for t in all_theories
-                               if t.name == theory_name), None)
-            if theory_obj and isinstance(theory_data, dict) and \
-               not theory_data.get("_error"):
-                try:
-                    card = theory_obj.render_card(theory_data)
-                    cards.append(card)
-                except Exception as e:
-                    st.warning(f"渲染历史记录 {theory_name} 卡片失败：{e}")
+        enabled_names = [k for k, v in saved_data.items()
+                        if isinstance(v, dict) and not v.get("_error")]
         st.info(f"正在查看历史分析：{Path(history_file).name}")
-        if cards:
-            render_card_grid(cards, cols=3)
-        else:
-            st.json(saved_data)
-        st.download_button(
-            "下载 JSON",
-            data=json.dumps(saved_data, ensure_ascii=False, indent=2),
-            file_name=Path(history_file).name,
-            mime="application/json",
-            key="hist_json",
-        )
+
+        # Store in session state for magazine view
+        st.session_state["_last_results"] = saved_data
+        st.session_state["_last_image_b64"] = ""
+        st.session_state["_last_image_bytes"] = b""
+        st.session_state["_last_mime"] = "image/png"
+        st.session_state["_last_timestamp"] = Path(history_file).stem[:15]
+        st.session_state["_last_enabled_names"] = enabled_names
+
+        ts = st.session_state.get("_last_timestamp", "unknown")
+        _render_results_area(saved_data, b"", "image/png", ts, enabled_names)
     except Exception as e:
         st.error(f"加载历史记录失败：{e}")
 
