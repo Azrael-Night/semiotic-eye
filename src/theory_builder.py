@@ -89,6 +89,7 @@ def list_user_theories() -> list[dict]:
             data = json.loads(f.read_text(encoding="utf-8"))
             data["_filename"] = f.stem
             theories.append(data)
-        except Exception:
-            pass
+        except Exception as e:
+            import sys
+            print(f"[theory_builder] 无法加载用户理论 {f.name}: {e}", file=sys.stderr)
     return theories

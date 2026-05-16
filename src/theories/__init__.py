@@ -50,8 +50,9 @@ def _scan_user_theories() -> list[BaseTheory]:
     for f in sorted(USER_THEORIES_DIR.glob("*.json")):
         try:
             theories.append(_UserTheory(f))
-        except Exception:
-            pass
+        except Exception as e:
+            import sys
+            print(f"[registry] 无法加载用户理论 {f.name}: {e}", file=sys.stderr)
     return theories
 
 

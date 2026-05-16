@@ -84,8 +84,8 @@ def _render_results_area(results, image_bytes, mime, timestamp, enabled_names):
             try:
                 card = theory_obj.render_card(parsed)
                 cards.append(card)
-            except Exception:
-                pass
+            except Exception as e:
+                st.warning(f"渲染 {name} 卡片失败：{e}")
 
     st.markdown("---")
     st.subheader(f"分析结果 · {len(cards)} 个维度")
@@ -150,8 +150,8 @@ def _render_magazine_view():
                 ),
                 unsafe_allow_html=True,
             )
-        except Exception:
-            pass
+        except Exception as e:
+            st.warning(f"渲染 {theory_obj.name} 杂志段落失败：{e}")
 
     unique_kw = list(dict.fromkeys(all_keywords))
     st.markdown(renderer.render_synthesis(unique_kw, len(enabled_names)), unsafe_allow_html=True)
@@ -328,8 +328,8 @@ if uploaded_file:
                         try:
                             card = theory_obj.render_card(parsed)
                             cards.append(card)
-                        except Exception:
-                            pass
+                        except Exception as e:
+                            st.warning(f"渲染 {name} 卡片失败：{e}")
 
                 progress.progress(100, "分析完成")
                 time.sleep(0.3)
@@ -382,8 +382,8 @@ elif history_file and Path(history_file).exists():
                 try:
                     card = theory_obj.render_card(theory_data)
                     cards.append(card)
-                except Exception:
-                    pass
+                except Exception as e:
+                    st.warning(f"渲染历史记录 {theory_name} 卡片失败：{e}")
         st.info(f"正在查看历史分析：{Path(history_file).name}")
         if cards:
             render_card_grid(cards, cols=3)
