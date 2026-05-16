@@ -231,3 +231,128 @@ h1, h2, h3, h4, h5, h6, p, span, div, li, a, label, button {
 ::-webkit-scrollbar-track { background: #1a1a1f; }
 ::-webkit-scrollbar-thumb { background: #2e2e38; border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: #3e3e48; }
+
+/* ===== Phase 4: Magazine Report ===== */
+
+.magazine-cover {
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    padding: 2rem 0;
+    border-bottom: 2px solid #d4a84b;
+    margin-bottom: 2rem;
+}
+.magazine-cover-img img {
+    max-width: 280px;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+.magazine-cover-text h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #d4a84b;
+    margin: 0 0 0.5rem 0;
+}
+.magazine-date {
+    color: #8b8b8b;
+    font-size: 0.9rem;
+}
+.magazine-dims {
+    color: #b0b0b0;
+    font-size: 1rem;
+    margin-top: 0.5rem;
+}
+.magazine-section {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #2a2a2a;
+}
+.magazine-section h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.4rem;
+    color: #d4a84b;
+    margin-bottom: 0.8rem;
+}
+.magazine-category {
+    font-size: 0.75rem;
+    color: #6b6b6b;
+    background: #1e1e1e;
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+.magazine-detail {
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: #c0c0c0;
+}
+.magazine-detail h3 {
+    color: #d4a84b;
+    font-size: 1.1rem;
+    margin: 1rem 0 0.5rem 0;
+}
+.magazine-tags {
+    margin-top: 0.8rem;
+}
+.magazine-tag {
+    display: inline-block;
+    background: #1e1e1e;
+    color: #d4a84b;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin: 0 4px 4px 0;
+    border: 1px solid #333;
+}
+.synthesis-tag {
+    background: #2a2010;
+    border-color: #d4a84b;
+}
+.magazine-synthesis {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #2a2a2a;
+}
+.magazine-synthesis h2 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 1.4rem;
+    color: #d4a84b;
+}
+.magazine-footer {
+    text-align: center;
+    padding: 2rem 0 1rem 0;
+    color: #6b6b6b;
+    font-size: 0.85rem;
+}
+
+/* ===== Phase 4: Chat Panel ===== */
+
+.chat-context-badge {
+    display: inline-block;
+    background: #1a2a1a;
+    color: #6b9b6b;
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid #2a4a2a;
+}
+.chat-global-container {
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    background: #0d0d0d;
+}
+
+/* ===== Phase 4: Theory Builder ===== */
+
+.theory-builder-editor {
+    margin-top: 0.5rem;
+}
+.theory-builder-success {
+    color: #6b9b6b;
+    font-size: 0.85rem;
+}
+.theory-builder-error {
+    color: #c56b6b;
+    font-size: 0.85rem;
+}
