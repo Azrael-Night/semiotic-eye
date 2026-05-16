@@ -40,7 +40,7 @@ import json as _json
 from pathlib import Path as _Path
 from .user_theory import UserTheory as _UserTheory
 
-USER_THEORIES_DIR = _Path("user_theories")
+USER_THEORIES_DIR = _Path(__file__).parent.parent.parent / "user_theories"
 
 
 def _scan_user_theories() -> list[BaseTheory]:

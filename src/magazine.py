@@ -1,5 +1,6 @@
 """Magazine-style full-screen report renderer — Ink-Scholar theme."""
 
+import html
 from datetime import datetime
 
 
@@ -10,12 +11,12 @@ class MagazineRenderer:
     def render_cover(image_b64: str, timestamp: str, theory_names: list[str]) -> str:
         dt = datetime.strptime(timestamp, "%Y%m%d_%H%M%S")
         date_str = dt.strftime("%Y年%m月%d日 %H:%M")
-        names_html = " · ".join(theory_names)
+        names_html = " · ".join(html.escape(n) for n in theory_names)
         return f"""<div class='magazine-cover'>
-<div class='magazine-cover-img'><img src='data:image/png;base64,{image_b64}'></div>
+<div class='magazine-cover-img'><img src='data:image/png;base64,{html.escape(image_b64)}'></div>
 <div class='magazine-cover-text'>
 <h1>符号之眼 · 分析报告</h1>
-<p class='magazine-date'>{date_str}</p>
+<p class='magazine-date'>{html.escape(date_str)}</p>
 <p class='magazine-dims'>分析维度：{names_html}</p>
 </div>
 </div>"""
@@ -23,16 +24,16 @@ class MagazineRenderer:
     @staticmethod
     def render_theory_section(icon: str, name: str, category: str,
                               detail_md: str, keywords: list[str]) -> str:
-        tags = " ".join(f"<span class='magazine-tag'>{kw}</span>" for kw in keywords)
+        tags = " ".join(f"<span class='magazine-tag'>{html.escape(kw)}</span>" for kw in keywords)
         return f"""<div class='magazine-section'>
-<h2>{icon} {name} <span class='magazine-category'>{category}</span></h2>
+<h2>{html.escape(icon)} {html.escape(name)} <span class='magazine-category'>{html.escape(category)}</span></h2>
 <div class='magazine-detail'>{detail_md}</div>
 <div class='magazine-tags'>{tags}</div>
 </div>"""
 
     @staticmethod
     def render_synthesis(all_keywords: list[str], theory_count: int) -> str:
-        tags = " ".join(f"<span class='magazine-tag synthesis-tag'>{kw}</span>"
+        tags = " ".join(f"<span class='magazine-tag synthesis-tag'>{html.escape(kw)}</span>"
                        for kw in all_keywords[:15])
         return f"""<div class='magazine-synthesis'>
 <h2>综合关键词</h2>

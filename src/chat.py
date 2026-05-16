@@ -1,6 +1,7 @@
 """Conversational follow-up analysis — global + per-card chat."""
 
 import os
+import openai
 from openai import OpenAI
 
 
@@ -36,12 +37,25 @@ class ChatSession:
         user_content.append({"type": "text", "text": user_msg})
         msgs.append({"role": "user", "content": user_content})
 
-        response = self.client.chat.completions.create(
-            model=model,
-            max_tokens=4096,
-            temperature=0.5,
-            messages=msgs,
-        )
+        try:
+            response = self.client.chat.completions.create(
+                model=model,
+                max_tokens=4096,
+                temperature=0.5,
+                messages=msgs,
+            )
+        except (openai.APIError, Exception) as e:
+            error_msg = f"[API Error] {e}"
+            self.messages.append({"role": "user", "content": user_msg})
+            self.messages.append({"role": "assistant", "content": error_msg})
+            return error_msg
+
+        if not response.choices:
+            error_msg = "[API Error] No response choices returned"
+            self.messages.append({"role": "user", "content": user_msg})
+            self.messages.append({"role": "assistant", "content": error_msg})
+            return error_msg
+
         reply = response.choices[0].message.content or ""
         self.messages.append({"role": "user", "content": user_msg})
         self.messages.append({"role": "assistant", "content": reply})
