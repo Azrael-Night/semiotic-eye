@@ -50,4 +50,9 @@ def _render_one_card(card: CardData, delay: int = 0):
         with st.expander("查看详情"):
             st.markdown(card.detail_md)
 
+    if st.button("💬 追问", key=f"chat_card_{card.title}_{delay}"):
+        st.session_state["chat_context_label"] = card.title
+        st.session_state["chat_session"] = None
+        st.rerun()
+
     st.markdown("</div>", unsafe_allow_html=True)
