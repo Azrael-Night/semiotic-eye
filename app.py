@@ -12,6 +12,7 @@ import streamlit as st
 from src.orchestrator import run_pipeline, run_pipeline_iter, _encode_image
 from src.theories import get_all_theories
 from src.dashboard import render_card_grid, inject_theme
+from src.renderer import render_full_report
 from src.magazine import MagazineRenderer
 from src.chat import ChatSession, build_global_context, build_card_context
 from src.theory_builder import (
@@ -93,14 +94,23 @@ def _render_results_area(results, image_bytes, mime, timestamp, enabled_names):
         render_card_grid(cards, cols=3)
 
     # Export + Magazine button
-    col_exp, col_mag = st.columns(2)
-    with col_exp:
-        safe_name = "".join(c if c.isalnum() else "_" for c in "analysis")
+    safe_name = "".join(c if c.isalnum() else "_" for c in "analysis")
+    col_json, col_md, col_mag = st.columns(3)
+    with col_json:
         st.download_button(
-            "下载完整报告 (JSON)",
+            "下载 JSON",
             data=json.dumps(results, ensure_ascii=False, indent=2),
             file_name=f"{timestamp}_{safe_name}.json",
             mime="application/json",
+            use_container_width=True,
+        )
+    with col_md:
+        md_report = render_full_report(results, all_theories, safe_name)
+        st.download_button(
+            "下载 Markdown",
+            data=md_report,
+            file_name=f"{timestamp}_{safe_name}.md",
+            mime="text/markdown",
             use_container_width=True,
         )
     with col_mag:
