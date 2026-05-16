@@ -26,10 +26,10 @@
 
 ## 用户体验
 
-### 6. 分析管线实时进度
-- 现在是全部理论分析完才一次性显示卡片
-- 改进: `run_pipeline` 中逐个理论完成后 yield 结果，app.py 用 `st.empty()` 逐步渲染
-- 预估: ~30 行变更
+### 6. 分析管线实时进度 ✅ (f12e77f)
+- `orchestrator.py` 新增 `run_pipeline_iter` 生成器，逐理论 yield
+- `app.py` 用 `st.empty()` + `results_container.container()` 逐步渲染
+- 进度条实时更新 `已分析 i/total 个维度`
 
 ### 7. Markdown 报告导出
 - 目前只导出 JSON，利用 `src/renderer.py` 生成 Markdown 下载
