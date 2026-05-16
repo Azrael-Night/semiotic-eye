@@ -93,3 +93,26 @@ def run_pipeline(image_bytes: bytes, mime_type: str, api_key: str,
             results[theory.name] = {"_error": str(e)}
 
     return results
+
+
+def run_pipeline_iter(image_bytes: bytes, mime_type: str, api_key: str,
+                      enabled_ids: set[str] | None = None):
+    """Execute enabled theories one at a time, yielding (name, result) as each completes.
+
+    Yields:
+        Tuple of (theory_name: str, result: dict) after each theory finishes.
+    """
+    client = _build_client(api_key)
+    image_url = _encode_image(image_bytes, mime_type)
+    theories = get_enabled_theories(enabled_ids)
+
+    context: dict = {}
+    for theory in theories:
+        try:
+            result = run_theory(theory, client, image_url, context)
+            if "signs" in result:
+                context["signs"] = result["signs"]
+            context.update(result)
+            yield (theory.name, result)
+        except Exception as e:
+            yield (theory.name, {"_error": str(e)})

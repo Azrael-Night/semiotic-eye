@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 import os
 import streamlit as st
 
-from src.orchestrator import run_pipeline, _encode_image
+from src.orchestrator import run_pipeline, run_pipeline_iter, _encode_image
 from src.theories import get_all_theories
 from src.dashboard import render_card_grid, inject_theme
 from src.magazine import MagazineRenderer
@@ -313,26 +313,36 @@ if uploaded_file:
                 mime = f"image/{uploaded_file.type.split('/')[-1]}"
                 status.write(f"已选 {len(enabled_names)} 个理论维度，开始分析...")
 
-                # Run pipeline once for all enabled theories
-                results = run_pipeline(image_bytes, mime, api_key,
-                                       enabled_ids=set(enabled_names))
-
-                # Build cards from results
+                # Stream each theory result, render card as each completes
+                total = len(enabled_names)
+                results = {}
                 cards = []
-                for name in enabled_names:
-                    theory_obj = next((t for t in all_theories
-                                       if t.name == name), None)
-                    parsed = results.get(name, {})
-                    if theory_obj and isinstance(parsed, dict) and \
-                       not parsed.get("_error"):
-                        try:
-                            card = theory_obj.render_card(parsed)
-                            cards.append(card)
-                        except Exception as e:
-                            st.warning(f"渲染 {name} 卡片失败：{e}")
+                progress_bar = st.progress(0, "准备分析...")
+                results_container = st.empty()
 
-                progress.progress(100, "分析完成")
-                time.sleep(0.3)
+                for i, (name, result) in enumerate(run_pipeline_iter(
+                    image_bytes, mime, api_key, enabled_ids=set(enabled_names)
+                )):
+                    results[name] = result
+                    progress_bar.progress((i + 1) / total, f"已完成 {name}")
+
+                    # Build card for this theory
+                    if not result.get("_error"):
+                        theory_obj = next((t for t in all_theories if t.name == name), None)
+                        if theory_obj:
+                            try:
+                                card = theory_obj.render_card(result)
+                                cards.append(card)
+                            except Exception as e:
+                                st.warning(f"渲染 {name} 卡片失败：{e}")
+
+                    # Update the results area with current cards
+                    with results_container.container():
+                        if cards:
+                            render_card_grid(cards, cols=3)
+                        st.caption(f"已分析 {i+1}/{total} 个维度")
+
+                progress_bar.progress(100, "分析完成")
                 status.update(label="分析完成", state="complete")
 
                 # Save to data/
