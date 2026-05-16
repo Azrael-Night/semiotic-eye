@@ -69,6 +69,96 @@ if "chat_context_label" not in st.session_state:
 
 all_theories = get_all_theories()
 
+
+def _render_magazine_view():
+    if st.button("← 返回 Dashboard"):
+        st.session_state["view_mode"] = "dashboard"
+        st.rerun()
+
+    results = st.session_state.get("_last_results")
+    if not results:
+        st.warning("没有可用的分析结果，请先运行分析。")
+        return
+
+    image_b64 = st.session_state.get("_last_image_b64", "")
+    timestamp = st.session_state.get("_last_timestamp", "")
+    enabled_names = st.session_state.get("_last_enabled_names", [])
+
+    renderer = MagazineRenderer()
+    st.markdown(renderer.render_cover(image_b64, timestamp, enabled_names), unsafe_allow_html=True)
+
+    all_keywords = []
+    for name in enabled_names:
+        theory_obj = next((t for t in get_all_theories() if t.name == name), None)
+        if theory_obj is None:
+            continue
+        data = results.get(name, {})
+        if not isinstance(data, dict) or data.get("_error"):
+            continue
+        try:
+            card = theory_obj.render_card(data)
+            all_keywords.extend(card.keywords)
+            st.markdown(
+                renderer.render_theory_section(
+                    theory_obj.icon, theory_obj.name, theory_obj.category,
+                    card.detail_md, card.keywords,
+                ),
+                unsafe_allow_html=True,
+            )
+        except Exception:
+            pass
+
+    unique_kw = list(dict.fromkeys(all_keywords))
+    st.markdown(renderer.render_synthesis(unique_kw, len(enabled_names)), unsafe_allow_html=True)
+    st.markdown(renderer.render_footer(), unsafe_allow_html=True)
+
+
+def _render_chat_panel(api_key, results, all_theories, image_bytes, mime):
+    ctx_label = st.session_state.get("chat_context_label", "")
+    if ctx_label:
+        st.markdown(
+            f"<div class='chat-context-badge'>📌 正在追问：{ctx_label}</div>",
+            unsafe_allow_html=True,
+        )
+        if st.button("清除上下文", key="clear_chat_ctx"):
+            st.session_state["chat_context_label"] = ""
+            st.session_state["chat_session"] = None
+            st.rerun()
+
+    if not api_key:
+        return
+
+    if st.session_state.get("chat_session") is None:
+        if ctx_label:
+            theory_obj = next((t for t in all_theories if t.name == ctx_label), None)
+            if theory_obj:
+                ctx = build_card_context(
+                    theory_obj.name,
+                    theory_obj.build_prompt(),
+                    results.get(theory_obj.name, {}),
+                )
+            else:
+                ctx = build_global_context(results, all_theories)
+        else:
+            ctx = build_global_context(results, all_theories)
+
+        image_url = _encode_image(image_bytes, mime)
+        st.session_state["chat_session"] = ChatSession(api_key, ctx, image_url)
+
+    chat = st.session_state["chat_session"]
+    for msg in chat.get_history():
+        with st.chat_message(msg["role"]):
+            st.write(msg["content"])
+
+    if user_input := st.chat_input("对分析结果提问..."):
+        with st.chat_message("user"):
+            st.write(user_input)
+        with st.chat_message("assistant"):
+            with st.spinner("思考中..."):
+                reply = chat.send(user_input)
+            st.write(reply)
+
+
 # --- Sidebar ---
 with st.sidebar:
     st.title("符号之眼")
@@ -244,6 +334,50 @@ if uploaded_file:
                 status.update(label="分析失败", state="error")
                 st.error(f"分析过程出错：{e}")
 
+    if st.session_state.get("_last_results") and not analyze_btn:
+        results = st.session_state["_last_results"]
+        image_bytes = st.session_state["_last_image_bytes"]
+        timestamp = st.session_state["_last_timestamp"]
+        enabled_names = st.session_state["_last_enabled_names"]
+        all_theories = get_all_theories()
+
+        cards = []
+        for name in enabled_names:
+            theory_obj = next((t for t in all_theories if t.name == name), None)
+            parsed = results.get(name, {})
+            if theory_obj and isinstance(parsed, dict) and not parsed.get("_error"):
+                try:
+                    card = theory_obj.render_card(parsed)
+                    cards.append(card)
+                except Exception:
+                    pass
+
+        st.markdown("---")
+        st.subheader(f"分析结果 · {len(cards)} 个维度")
+        if cards:
+            render_card_grid(cards, cols=3)
+
+        col_exp, col_mag = st.columns(2)
+        with col_exp:
+            st.download_button(
+                "下载完整报告 (JSON)",
+                data=json.dumps(results, ensure_ascii=False, indent=2),
+                file_name=f"{timestamp}_{'_'.join(c if c.isalnum() else '_' for c in 'analysis')}.json",
+                mime="application/json",
+                use_container_width=True,
+            )
+        with col_mag:
+            if st.button("📰 杂志视图", use_container_width=True):
+                st.session_state["view_mode"] = "magazine"
+                st.rerun()
+
+        st.markdown("---")
+        st.subheader("💬 追问分析")
+        api_key = os.getenv("DASHSCOPE_API_KEY")
+        if api_key:
+            mime = st.session_state.get("_last_mime", "image/png")
+            _render_chat_panel(api_key, results, all_theories, image_bytes, mime)
+
 elif history_file and Path(history_file).exists():
     try:
         saved_data = json.loads(Path(history_file).read_text(encoding="utf-8"))
@@ -279,92 +413,3 @@ else:
     st.caption("三大门类 · 八种视角")
     for t in all_theories:
         st.markdown(f"- {t.icon} **{t.name}** — _{t.description}_")
-
-
-def _render_magazine_view():
-    if st.button("← 返回 Dashboard"):
-        st.session_state["view_mode"] = "dashboard"
-        st.rerun()
-
-    results = st.session_state.get("_last_results")
-    if not results:
-        st.warning("没有可用的分析结果，请先运行分析。")
-        return
-
-    image_b64 = st.session_state.get("_last_image_b64", "")
-    timestamp = st.session_state.get("_last_timestamp", "")
-    enabled_names = st.session_state.get("_last_enabled_names", [])
-
-    renderer = MagazineRenderer()
-    st.markdown(renderer.render_cover(image_b64, timestamp, enabled_names), unsafe_allow_html=True)
-
-    all_keywords = []
-    for name in enabled_names:
-        theory_obj = next((t for t in get_all_theories() if t.name == name), None)
-        if theory_obj is None:
-            continue
-        data = results.get(name, {})
-        if not isinstance(data, dict) or data.get("_error"):
-            continue
-        try:
-            card = theory_obj.render_card(data)
-            all_keywords.extend(card.keywords)
-            st.markdown(
-                renderer.render_theory_section(
-                    theory_obj.icon, theory_obj.name, theory_obj.category,
-                    card.detail_md, card.keywords,
-                ),
-                unsafe_allow_html=True,
-            )
-        except Exception:
-            pass
-
-    unique_kw = list(dict.fromkeys(all_keywords))
-    st.markdown(renderer.render_synthesis(unique_kw, len(enabled_names)), unsafe_allow_html=True)
-    st.markdown(renderer.render_footer(), unsafe_allow_html=True)
-
-
-def _render_chat_panel(api_key, results, all_theories, image_bytes, mime):
-    ctx_label = st.session_state.get("chat_context_label", "")
-    if ctx_label:
-        st.markdown(
-            f"<div class='chat-context-badge'>📌 正在追问：{ctx_label}</div>",
-            unsafe_allow_html=True,
-        )
-        if st.button("清除上下文", key="clear_chat_ctx"):
-            st.session_state["chat_context_label"] = ""
-            st.session_state["chat_session"] = None
-            st.rerun()
-
-    if not api_key:
-        return
-
-    if st.session_state.get("chat_session") is None:
-        if ctx_label:
-            theory_obj = next((t for t in all_theories if t.name == ctx_label), None)
-            if theory_obj:
-                ctx = build_card_context(
-                    theory_obj.name,
-                    theory_obj.build_prompt(),
-                    results.get(theory_obj.name, {}),
-                )
-            else:
-                ctx = build_global_context(results, all_theories)
-        else:
-            ctx = build_global_context(results, all_theories)
-
-        image_url = _encode_image(image_bytes, mime)
-        st.session_state["chat_session"] = ChatSession(api_key, ctx, image_url)
-
-    chat = st.session_state["chat_session"]
-    for msg in chat.get_history():
-        with st.chat_message(msg["role"]):
-            st.write(msg["content"])
-
-    if user_input := st.chat_input("对分析结果提问..."):
-        with st.chat_message("user"):
-            st.write(user_input)
-        with st.chat_message("assistant"):
-            with st.spinner("思考中..."):
-                reply = chat.send(user_input)
-            st.write(reply)
