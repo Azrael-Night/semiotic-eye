@@ -41,9 +41,9 @@ def validate_theory_json(json_str: str) -> tuple[bool, str, dict | None]:
     for field in SCHEMA["required"]:
         if field not in data:
             return False, f"缺少必填字段：{field}", None
-    if not data["name"].strip():
+    if not isinstance(data["name"], str) or not data["name"].strip():
         return False, "理论名称不能为空", None
-    if len(data["system_prompt"].strip()) < 10:
+    if not isinstance(data["system_prompt"], str) or len(data["system_prompt"].strip()) < 10:
         return False, "system_prompt 至少需要 10 个字符", None
     if not isinstance(data["output_schema"], dict) or len(data["output_schema"]) == 0:
         return False, "output_schema 必须是非空对象", None
@@ -71,8 +71,11 @@ def delete_theory(name: str) -> bool:
     safe_name = "".join(c if c.isalnum() or c in "_-" else "_" for c in name)
     path = USER_THEORIES_DIR / f"{safe_name}.json"
     if path.exists():
-        path.unlink()
-        return True
+        try:
+            path.unlink()
+            return True
+        except OSError:
+            return False
     return False
 
 
