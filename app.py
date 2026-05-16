@@ -246,8 +246,17 @@ with st.sidebar:
             st.caption("暂无历史分析记录")
         else:
             for item in saved:
-                if st.button(item["display"], key=f"hist_{item['path'].stem}"):
-                    st.session_state["history_file"] = str(item["path"])
+                col_hist, col_del = st.columns([4, 1])
+                with col_hist:
+                    if st.button(item["display"], key=f"hist_{item['path'].stem}"):
+                        st.session_state["history_file"] = str(item["path"])
+                with col_del:
+                    if st.button("🗑", key=f"hdel_{item['path'].stem}", help="删除此记录"):
+                        try:
+                            item["path"].unlink()
+                            st.rerun()
+                        except OSError:
+                            st.warning("删除失败")
             st.caption(f"共 {len(saved)} 条记录")
 
     st.divider()
