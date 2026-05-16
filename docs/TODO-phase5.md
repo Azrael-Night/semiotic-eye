@@ -1,26 +1,26 @@
 # Phase 5 — 待办改进清单
 
 > 日期: 2026-05-16
-> 状态: 待规划
+> 状态: 进行中 — 代码质量三项已完成
 
 ---
 
 ## 代码质量
 
-### 3. Widget key 去碰撞
-- `chat_card_{card.title}_{delay}` — 同名片理论或同位置卡片可能 key 冲突
-- `del_{t.get('_filename', '')}` — `_filename` 缺失时退化为空串
-- 建议: key 加入 hash 或 id() 后缀
+### 3. Widget key 去碰撞 ✅ (e7ec368)
+- `chat_card_{hash(card.title)}_{delay}` — hash 确保唯一性
+- `del_{hash(t['name'])}` — fallback 防止空串
 
-### 4. 静默异常处理
-- `app.py` 多处 `except Exception: pass` 无日志
-- `src/theories/__init__.py` `_scan_user_theories()` 静默跳过损坏 JSON
-- 建议: 至少 `st.warning()` 或 `print()` 通知
+### 4. 静默异常处理 ✅ (c2acca6)
+- `app.py` 4 处 → `st.warning()` + 异常信息
+- `theory_builder.py` → `print(..., sys.stderr)`
+- `theories/__init__.py` → `print(..., sys.stderr)`
 
-### 5. CSS 色彩对齐
-- 杂志视图用纯灰度 (`#6b6b6b`, `#c0c0c0`)，主题是暖灰 (`#8a8578`, `#c0b8a8`)
-- 对话面板 `#0d0d0d` 过暗，绿色 badge 不协调
-- 建议: 替换为 Ink-Scholar 暖灰色系 + 金色 badge
+### 5. CSS 色彩对齐 ✅ (5f207c4)
+- 纯灰度 → Ink-Scholar 暖灰 (`#8a8578`, `#c0b8a8`, `#b0a898`)
+- 对话 badge 绿色 → 金色半透明
+- 对话面板 `#0d0d0d` → `#141418`
+- magazine-tag 增加 hover 过渡动画
 
 ---
 
