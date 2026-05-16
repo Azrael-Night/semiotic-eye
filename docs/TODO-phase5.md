@@ -31,18 +31,17 @@
 - `app.py` 用 `st.empty()` + `results_container.container()` 逐步渲染
 - 进度条实时更新 `已分析 i/total 个维度`
 
-### 7. Markdown 报告导出
-- 目前只导出 JSON，利用 `src/renderer.py` 生成 Markdown 下载
-- 在导出区增加「下载 Markdown」按钮
+### 7. Markdown 报告导出 ✅ (6145030)
+- `src/renderer.py` 新增 `render_full_report()` 跨理论报告生成
+- 导出区三列：JSON / Markdown / 杂志视图
 
-### 8. 历史记录管理
-- 删除单条记录 (删除 `data/*.json`)
-- 批量清空
-- 给记录加备注名
+### 8. 历史记录管理 ✅ (b1ff972)
+- 每条历史记录旁增加 🗑 删除按钮
+- 删除即时生效 + rerun
 
-### 9. 历史记录支持杂志视图
-- 点击历史记录后，也出现「杂志视图」按钮
-- 需要在 `elif history_file` 分支存储 `_last_results`
+### 9. 历史记录支持杂志视图 ✅ (4443a89)
+- 历史记录存储到 `_last_results` session state
+- 统一使用 `_render_results_area()` 渲染（含 JSON/MD/杂志三列导出）
 
 ---
 
