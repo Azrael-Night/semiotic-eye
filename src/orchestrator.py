@@ -1,6 +1,7 @@
 """Analysis pipeline orchestrator — iterates theory registry via Qwen-VL."""
 
 import base64
+import json
 import os
 from openai import OpenAI
 from src.theories import get_enabled_theories, BaseTheory
@@ -116,3 +117,44 @@ def run_pipeline_iter(image_bytes: bytes, mime_type: str, api_key: str,
             yield (theory.name, result)
         except Exception as e:
             yield (theory.name, {"_error": str(e)})
+
+
+def run_synthesis(client, image_url: str, results: dict[str, dict],
+                  enabled_names: list[str]) -> str:
+    """Generate a cross-theory synthesis summary."""
+    # Build a compact summary of all results
+    summaries = []
+    for name in enabled_names:
+        data = results.get(name, {})
+        if isinstance(data, dict) and not data.get("_error"):
+            # Extract key findings as text
+            summaries.append(f"【{name}】{json.dumps(data, ensure_ascii=False)[:500]}")
+
+    all_text = "\n".join(summaries)
+
+    prompt = f"""你是一位符号学和视觉分析的资深学者。以下是对同一张图片从多个理论维度进行分析的结果：
+
+{all_text}
+
+请基于以上所有维度的分析，写一段 200 字以内的综合分析摘要，概括这张图片最核心的符号学意义、视觉策略和文化内涵。用中文回答，直接输出段落文字，不要 JSON。"""
+
+    model = os.getenv("VISION_MODEL", "qwen-vl-plus")
+    try:
+        response = client.chat.completions.create(
+            model=model,
+            max_tokens=512,
+            temperature=0.4,
+            messages=[
+                {"role": "system", "content": prompt},
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "image_url", "image_url": {"url": image_url}},
+                        {"type": "text", "text": "请给出综合分析摘要。"},
+                    ],
+                },
+            ],
+        )
+        return response.choices[0].message.content or ""
+    except Exception:
+        return ""

@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 import os
 import streamlit as st
 
-from src.orchestrator import run_pipeline, run_pipeline_iter, _encode_image
+from src.orchestrator import run_pipeline, run_pipeline_iter, _encode_image, _build_client, run_synthesis
 from src.theories import get_all_theories
 from src.dashboard import render_card_grid, inject_theme
 from src.renderer import render_full_report
@@ -71,10 +71,16 @@ if "chat_context_label" not in st.session_state:
 all_theories = get_all_theories()
 
 
-def _render_results_area(results, image_bytes, mime, timestamp, enabled_names):
+def _render_results_area(results, image_bytes, mime, timestamp, enabled_names, synthesis_text=""):
     """Render card grid, export, magazine button, and chat panel."""
     all_theories = get_all_theories()
     api_key = os.getenv("DASHSCOPE_API_KEY")
+
+    # Synthesis summary
+    if synthesis_text:
+        st.markdown("### 综合分析")
+        st.info(synthesis_text)
+        st.markdown("---")
 
     # Build cards
     cards = []
@@ -384,7 +390,20 @@ if uploaded_file:
                 st.session_state["chat_session"] = None
                 st.session_state["chat_context_label"] = ""
 
-                _render_results_area(results, image_bytes, mime, timestamp, enabled_names)
+                # Cross-theory synthesis
+                synthesis_text = ""
+                try:
+                    status.write("生成综合分析摘要...")
+                    client = _build_client(api_key)
+                    image_url = _encode_image(image_bytes, mime)
+                    synthesis_text = run_synthesis(
+                        client, image_url, results, enabled_names
+                    )
+                    st.session_state["_synthesis_text"] = synthesis_text
+                except Exception:
+                    synthesis_text = st.session_state.get("_synthesis_text", "")
+
+                _render_results_area(results, image_bytes, mime, timestamp, enabled_names, synthesis_text)
 
             except Exception as e:
                 status.update(label="分析失败", state="error")
@@ -395,9 +414,10 @@ if uploaded_file:
         image_bytes = st.session_state["_last_image_bytes"]
         timestamp = st.session_state["_last_timestamp"]
         enabled_names = st.session_state["_last_enabled_names"]
+        synthesis_text = st.session_state.get("_synthesis_text", "")
         _render_results_area(results, image_bytes,
                             st.session_state.get("_last_mime", "image/png"),
-                            timestamp, enabled_names)
+                            timestamp, enabled_names, synthesis_text)
 
 elif history_file and Path(history_file).exists():
     try:
