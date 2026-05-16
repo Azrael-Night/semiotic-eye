@@ -8,6 +8,7 @@ from datetime import datetime
 from dotenv import load_dotenv
 import os
 import streamlit as st
+import requests
 
 from src.orchestrator import run_pipeline, run_pipeline_iter, _encode_image, _build_client, run_synthesis
 from src.theories import get_all_theories
@@ -232,6 +233,14 @@ with st.sidebar:
         label_visibility="collapsed",
     )
 
+    st.caption("或粘贴图片链接")
+    image_url = st.text_input(
+        "图片 URL",
+        placeholder="https://example.com/image.jpg",
+        label_visibility="collapsed",
+        key="img_url",
+    )
+
     st.divider()
 
     st.subheader("理论维度")
@@ -352,9 +361,36 @@ if st.session_state["view_mode"] == "magazine":
 
 history_file = st.session_state.get("history_file")
 
-if uploaded_file:
-    image_bytes = uploaded_file.read()
-    st.image(image_bytes, caption=uploaded_file.name, width=400)
+# Handle URL image download
+url_image_bytes = None
+url_image_mime = None
+url_image_name = None
+if not uploaded_file and st.session_state.get("img_url"):
+    try:
+        resp = requests.get(st.session_state["img_url"], timeout=15,
+                          headers={"User-Agent": "SemioticEye/0.3"})
+        resp.raise_for_status()
+        ct = resp.headers.get("Content-Type", "")
+        if ct.startswith("image/"):
+            url_image_bytes = resp.content
+            url_image_mime = ct
+            url_image_name = st.session_state["img_url"].split("/")[-1].split("?")[0] or "url_image"
+        else:
+            st.error("URL 指向的不是图片文件，请检查链接。")
+    except Exception as e:
+        st.error(f"下载图片失败：{e}")
+
+if uploaded_file or url_image_bytes:
+    if uploaded_file:
+        image_bytes = uploaded_file.read()
+        image_name = uploaded_file.name
+        mime_base = f"image/{uploaded_file.type.split('/')[-1]}"
+    else:
+        image_bytes = url_image_bytes
+        image_name = url_image_name
+        mime_base = url_image_mime
+
+    st.image(image_bytes, caption=image_name, width=400)
 
     if analyze_btn:
         api_key = os.getenv("DASHSCOPE_API_KEY")
@@ -367,7 +403,7 @@ if uploaded_file:
             status = st.status("运行分析管线...", expanded=True)
 
             try:
-                mime = f"image/{uploaded_file.type.split('/')[-1]}"
+                mime = mime_base
                 status.write(f"已选 {len(enabled_names)} 个理论维度，开始分析...")
 
                 # Stream each theory result, render card as each completes
@@ -406,7 +442,7 @@ if uploaded_file:
                 DATA_DIR.mkdir(exist_ok=True)
                 timestamp = time.strftime("%Y%m%d_%H%M%S")
                 safe_name = "".join(c if c.isalnum() else "_"
-                                    for c in uploaded_file.name)
+                                    for c in image_name)
                 out_path = DATA_DIR / f"{timestamp}_{safe_name}.json"
                 out_path.write_text(json.dumps(results, ensure_ascii=False,
                                                indent=2), encoding="utf-8")
