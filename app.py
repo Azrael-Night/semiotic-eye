@@ -235,9 +235,41 @@ with st.sidebar:
     st.divider()
 
     st.subheader("理论维度")
+
+    # Preset buttons
+    presets = {
+        "🎬 动漫": ["索绪尔 · 能指提取", "皮尔士 + 巴特 · 所指分析", "格雷马斯 · 符号矩阵",
+                    "艾柯 · 开放文本", "格式塔 · 视觉原则", "色彩符号学"],
+        "📷 摄影": ["索绪尔 · 能指提取", "皮尔士 + 巴特 · 所指分析", "霍尔 · 编码/解码",
+                    "格式塔 · 视觉原则", "色彩符号学"],
+        "📢 广告": ["索绪尔 · 能指提取", "皮尔士 + 巴特 · 所指分析", "霍尔 · 编码/解码",
+                    "格雷马斯 · 符号矩阵", "洛特曼 · 符号圈"],
+        "🎥 电影": ["索绪尔 · 能指提取", "格雷马斯 · 符号矩阵", "艾柯 · 开放文本",
+                    "洛特曼 · 符号圈", "格式塔 · 视觉原则", "色彩符号学"],
+    }
+
+    preset_cols = st.columns(4)
+    selected_preset = st.session_state.get("selected_preset", None)
+    for i, (label, names) in enumerate(presets.items()):
+        with preset_cols[i]:
+            if st.button(label, use_container_width=True,
+                        type="primary" if selected_preset == label else "secondary",
+                        key=f"preset_{label}"):
+                st.session_state["selected_preset"] = label
+                st.session_state["preset_enabled"] = names
+                st.rerun()
+
+    if st.button("全选 / 重置", use_container_width=True):
+        st.session_state["selected_preset"] = None
+        st.session_state.pop("preset_enabled", None)
+        st.rerun()
+
+    # Checkboxes — use preset defaults if set
+    preset_enabled = st.session_state.get("preset_enabled", None)
     enabled_names = []
     for t in get_all_theories():
-        if st.checkbox(f"{t.icon} {t.name}", value=True, help=t.description):
+        default = True if preset_enabled is None else (t.name in preset_enabled)
+        if st.checkbox(f"{t.icon} {t.name}", value=default, help=t.description):
             enabled_names.append(t.name)
 
     st.divider()
