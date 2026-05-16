@@ -17,15 +17,17 @@ def inject_theme():
 
 def render_card_grid(cards: list[CardData], cols: int = 3):
     """Render a grid of semiotic analysis cards with staggered animation."""
+    idx = 0
     for i in range(0, len(cards), cols):
         row_cards = cards[i:i + cols]
         columns = st.columns(cols)
         for j, card in enumerate(row_cards):
             with columns[j]:
-                _render_one_card(card, delay=i + j)
+                _render_one_card(card, delay=i + j, index=idx)
+                idx += 1
 
 
-def _render_one_card(card: CardData, delay: int = 0):
+def _render_one_card(card: CardData, delay: int = 0, index: int = 0):
     """Render a single theory card."""
     anim_style = f"animation-delay: {delay * 0.08}s;" if delay > 0 else ""
     st.markdown(f"<div class='semiotic-card' style='{anim_style}'>", unsafe_allow_html=True)
@@ -50,7 +52,7 @@ def _render_one_card(card: CardData, delay: int = 0):
         with st.expander("查看详情"):
             st.markdown(card.detail_md)
 
-    if st.button("💬 追问", key=f"chat_card_{hash(card.title)}_{delay}"):
+    if st.button("💬 追问", key=f"chat_card_{index}_{delay}"):
         st.session_state["chat_context_label"] = card.title
         st.session_state["chat_session"] = None
         st.rerun()

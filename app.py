@@ -429,10 +429,11 @@ if uploaded_file or url_image_bytes:
                             except Exception as e:
                                 st.warning(f"渲染 {name} 卡片失败：{e}")
 
-                    # Update the results area with current cards
+                    # Show streaming progress as simple text list, not full cards
                     with results_container.container():
-                        if cards:
-                            render_card_grid(cards, cols=3)
+                        for c in cards:
+                            finding_preview = c.findings[0].value[:40] if c.findings else "..."
+                            st.markdown(f"✅ {c.title} — *{finding_preview}*")
                         st.caption(f"已分析 {i+1}/{total} 个维度")
 
                 progress_bar.progress(100, "分析完成")
@@ -471,6 +472,7 @@ if uploaded_file or url_image_bytes:
                 except Exception:
                     synthesis_text = st.session_state.get("_synthesis_text", "")
 
+                results_container.empty()
                 _render_results_area(results, image_bytes, mime, timestamp, enabled_names, synthesis_text)
 
             except Exception as e:
