@@ -248,42 +248,40 @@ h1, h2, h3, h4, h5, h6, p, span, div, li, a, label, button {
     box-shadow: 0 4px 20px rgba(0,0,0,0.3);
 }
 .magazine-cover-text h1 {
-    font-family: 'Noto Serif SC', serif;
     font-size: 2.2rem;
     font-weight: 700;
     color: #d4a84b;
     margin: 0 0 0.5rem 0;
 }
 .magazine-date {
-    color: #8b8b8b;
+    color: #8a8578;
     font-size: 0.9rem;
 }
 .magazine-dims {
-    color: #b0b0b0;
+    color: #b0a898;
     font-size: 1rem;
     margin-top: 0.5rem;
 }
 .magazine-section {
     padding: 1.5rem 0;
-    border-bottom: 1px solid #2a2a2a;
+    border-bottom: 1px solid #2a2a32;
 }
 .magazine-section h2 {
-    font-family: 'Noto Serif SC', serif;
     font-size: 1.4rem;
     color: #d4a84b;
     margin-bottom: 0.8rem;
 }
 .magazine-category {
     font-size: 0.75rem;
-    color: #6b6b6b;
-    background: #1e1e1e;
+    color: #8a8578;
+    background: #1e1e26;
     padding: 2px 8px;
     border-radius: 4px;
 }
 .magazine-detail {
     font-size: 0.95rem;
     line-height: 1.8;
-    color: #c0c0c0;
+    color: #c0b8a8;
 }
 .magazine-detail h3 {
     color: #d4a84b;
@@ -295,13 +293,19 @@ h1, h2, h3, h4, h5, h6, p, span, div, li, a, label, button {
 }
 .magazine-tag {
     display: inline-block;
-    background: #1e1e1e;
-    color: #d4a84b;
+    background: #1e1e26;
+    color: #c9a96e;
     padding: 3px 10px;
     border-radius: 12px;
     font-size: 0.8rem;
     margin: 0 4px 4px 0;
-    border: 1px solid #333;
+    border: 1px solid #3e3e4a;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+.magazine-tag:hover {
+    background: #2a2a35;
+    border-color: #c9a96e;
+    color: #d4b878;
 }
 .synthesis-tag {
     background: #2a2010;
@@ -309,17 +313,16 @@ h1, h2, h3, h4, h5, h6, p, span, div, li, a, label, button {
 }
 .magazine-synthesis {
     padding: 1.5rem 0;
-    border-bottom: 1px solid #2a2a2a;
+    border-bottom: 1px solid #2a2a32;
 }
 .magazine-synthesis h2 {
-    font-family: 'Noto Serif SC', serif;
     font-size: 1.4rem;
     color: #d4a84b;
 }
 .magazine-footer {
     text-align: center;
     padding: 2rem 0 1rem 0;
-    color: #6b6b6b;
+    color: #8a8578;
     font-size: 0.85rem;
 }
 
@@ -327,20 +330,20 @@ h1, h2, h3, h4, h5, h6, p, span, div, li, a, label, button {
 
 .chat-context-badge {
     display: inline-block;
-    background: #1a2a1a;
-    color: #6b9b6b;
+    background: rgba(201, 169, 110, 0.08);
+    color: #b8a878;
     padding: 4px 12px;
     border-radius: 12px;
     font-size: 0.8rem;
     margin-bottom: 0.5rem;
-    border: 1px solid #2a4a2a;
+    border: 1px solid rgba(201, 169, 110, 0.25);
 }
 .chat-global-container {
     margin-top: 1rem;
     padding: 1rem;
-    border: 1px solid #2a2a2a;
+    border: 1px solid #2a2a32;
     border-radius: 8px;
-    background: #0d0d0d;
+    background: #141418;
 }
 
 /* ===== Phase 4: Theory Builder ===== */
@@ -349,10 +352,10 @@ h1, h2, h3, h4, h5, h6, p, span, div, li, a, label, button {
     margin-top: 0.5rem;
 }
 .theory-builder-success {
-    color: #6b9b6b;
+    color: #8a9a7a;
     font-size: 0.85rem;
 }
 .theory-builder-error {
-    color: #c56b6b;
+    color: #c08080;
     font-size: 0.85rem;
 }
