@@ -64,6 +64,7 @@ def validate_stage1(data: dict) -> dict:
     return data
 
 
+# Legacy: still used by PeirceBarthesTheory (peirce_barthes.py)
 def validate_stage2(data: dict) -> dict:
     """Validate Stage 2 output extends Stage 1 fields."""
     data = validate_stage1(data)
@@ -79,6 +80,7 @@ def validate_stage2(data: dict) -> dict:
     return data
 
 
+# Legacy: still used by HallTheory (hall.py)
 def validate_stage3(data: dict) -> dict:
     """Validate Stage 3 output has required fields."""
     data.setdefault("encoding_intent", "")
