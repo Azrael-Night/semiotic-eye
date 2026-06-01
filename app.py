@@ -10,7 +10,8 @@ import os
 import streamlit as st
 import requests
 
-from src.orchestrator import run_pipeline, run_pipeline_iter, _encode_image, _build_client, run_synthesis
+from src.orchestrator import run_pipeline, run_pipeline_iter, run_synthesis
+from src.client import build_client, encode_image
 from src.theories import get_all_theories
 from src.dashboard import render_card_grid, inject_theme
 from src.renderer import render_full_report
@@ -204,7 +205,7 @@ def _render_chat_panel(api_key, results, all_theories, image_bytes, mime):
         else:
             ctx = build_global_context(results, all_theories)
 
-        image_url = _encode_image(image_bytes, mime)
+        image_url = encode_image(image_bytes, mime)
         st.session_state["chat_session"] = ChatSession(api_key, ctx, image_url)
 
     chat = st.session_state["chat_session"]
@@ -463,8 +464,8 @@ if uploaded_file or url_image_bytes:
                 synthesis_text = ""
                 try:
                     status.write("生成综合分析摘要...")
-                    client = _build_client(api_key)
-                    image_url = _encode_image(image_bytes, mime)
+                    client = build_client(api_key)
+                    image_url = encode_image(image_bytes, mime)
                     synthesis_text = run_synthesis(
                         client, image_url, results, enabled_names
                     )

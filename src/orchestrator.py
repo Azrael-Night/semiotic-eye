@@ -1,23 +1,15 @@
 """Analysis pipeline orchestrator — iterates theory registry via Qwen-VL."""
 
-import base64
 import json
 import os
 from openai import OpenAI
 from src.theories import get_enabled_theories, BaseTheory
 from src.parser import extract_json
+from src.client import build_client, encode_image
 
-
-def _build_client(api_key: str) -> OpenAI:
-    return OpenAI(
-        api_key=api_key,
-        base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
-    )
-
-
-def _encode_image(image_bytes: bytes, mime_type: str) -> str:
-    b64 = base64.b64encode(image_bytes).decode("utf-8")
-    return f"data:{mime_type};base64,{b64}"
+# Backwards-compatible aliases for callers still using the private names
+_build_client = build_client
+_encode_image = encode_image
 
 
 def _call_vision(client: OpenAI, system_prompt: str, image_url: str,

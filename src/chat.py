@@ -3,13 +3,7 @@
 import os
 import openai
 from openai import OpenAI
-
-
-def _build_client(api_key: str) -> OpenAI:
-    return OpenAI(
-        api_key=api_key,
-        base_url="https://dashscope.aliyuncs.com/compatible-mode/v1",
-    )
+from src.client import build_client
 
 
 class ChatSession:
@@ -17,7 +11,7 @@ class ChatSession:
 
     def __init__(self, api_key: str, system_context: str,
                  image_url: str | None = None):
-        self.client = _build_client(api_key)
+        self.client = build_client(api_key)
         self.system_context = system_context
         self.image_url = image_url
         self.messages: list[dict] = []
