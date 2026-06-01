@@ -7,10 +7,6 @@ from src.theories import get_enabled_theories, BaseTheory
 from src.parser import extract_json
 from src.client import build_client, encode_image
 
-# Backwards-compatible aliases for callers still using the private names
-_build_client = build_client
-_encode_image = encode_image
-
 
 def _call_vision(client: OpenAI, system_prompt: str, image_url: str,
                  temperature: float = 0.3) -> str:
@@ -68,8 +64,8 @@ def run_pipeline(image_bytes: bytes, mime_type: str, api_key: str,
     Returns:
         Dict mapping theory.name -> parsed result dict.
     """
-    client = _build_client(api_key)
-    image_url = _encode_image(image_bytes, mime_type)
+    client = build_client(api_key)
+    image_url = encode_image(image_bytes, mime_type)
     theories = get_enabled_theories(enabled_ids)
 
     context: dict = {}
@@ -95,8 +91,8 @@ def run_pipeline_iter(image_bytes: bytes, mime_type: str, api_key: str,
     Yields:
         Tuple of (theory_name: str, result: dict) after each theory finishes.
     """
-    client = _build_client(api_key)
-    image_url = _encode_image(image_bytes, mime_type)
+    client = build_client(api_key)
+    image_url = encode_image(image_bytes, mime_type)
     theories = get_enabled_theories(enabled_ids)
 
     context: dict = {}

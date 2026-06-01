@@ -1,6 +1,5 @@
 """Shared Qwen-VL API client utilities."""
 import base64
-import os
 from openai import OpenAI
 
 
