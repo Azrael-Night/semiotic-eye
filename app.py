@@ -35,6 +35,10 @@ inject_theme()
 
 DATA_DIR = Path("data")
 
+MAX_IMAGE_SIZE_MB = 10
+MAX_IMAGE_SIZE_BYTES = MAX_IMAGE_SIZE_MB * 1024 * 1024
+ALLOWED_MIME_TYPES = {"image/png", "image/jpeg", "image/webp", "image/jpg"}
+
 
 def list_saved_analyses() -> list[dict]:
     DATA_DIR.mkdir(exist_ok=True)
@@ -383,10 +387,22 @@ if not uploaded_file and st.session_state.get("img_url"):
 
 if uploaded_file or url_image_bytes:
     if uploaded_file:
+        if uploaded_file.type not in ALLOWED_MIME_TYPES:
+            st.error(f"不支持的图片格式：{uploaded_file.type}。请上传 PNG、JPEG 或 WebP 格式。")
+            st.stop()
+        if uploaded_file.size > MAX_IMAGE_SIZE_BYTES:
+            st.error(f"图片过大（{uploaded_file.size / 1024 / 1024:.1f}MB），请上传小于 {MAX_IMAGE_SIZE_MB}MB 的图片。")
+            st.stop()
         image_bytes = uploaded_file.read()
         image_name = uploaded_file.name
         mime_base = f"image/{uploaded_file.type.split('/')[-1]}"
     else:
+        if len(url_image_bytes) > MAX_IMAGE_SIZE_BYTES:
+            st.error(f"图片过大（{len(url_image_bytes) / 1024 / 1024:.1f}MB），请使用小于 {MAX_IMAGE_SIZE_MB}MB 的图片链接。")
+            st.stop()
+        if url_image_mime not in ALLOWED_MIME_TYPES:
+            st.error(f"不支持的图片格式：{url_image_mime}。请使用 PNG、JPEG 或 WebP 格式的图片链接。")
+            st.stop()
         image_bytes = url_image_bytes
         image_name = url_image_name
         mime_base = url_image_mime
